@@ -1,0 +1,17 @@
+export const colors = {
+  background: '#FFF9F0',
+  paper: '#FFFFFF',
+  ink: '#30261F',
+  muted: '#81756B',
+  terracotta: '#C85E3D',
+  orange: '#F2A33A',
+  green: '#4B7655',
+  deepGreen: '#254B3A',
+  gold: '#E8BF65',
+  line: '#F0E4D5',
+  cream: '#F8EBD7',
+  paleGreen: '#E7F0E4',
+  paleOrange: '#FBE8D2',
+  white: '#FFFFFF',
+  shadow: '#382719',
+} as const;
