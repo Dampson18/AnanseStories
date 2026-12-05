@@ -11,6 +11,7 @@ export type StoryMeta = {
   language: Language;
   ageRange: string;
   blurb: string;
+  moral?: string;
   category: string;
   accent: string;
   illustration: string;

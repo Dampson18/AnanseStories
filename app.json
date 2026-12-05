@@ -20,7 +20,13 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Ananse Stories",
+      "shortName": "Ananse",
+      "lang": "en",
+      "description": "Free Ghanaian-inspired stories for families to read together.",
+      "themeColor": "#254B3A"
     },
     "plugins": [
       "expo-router",

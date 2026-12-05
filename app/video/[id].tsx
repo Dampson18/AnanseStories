@@ -3,11 +3,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { getStory } from '../../src/data/stories';
+import { getStory, stories } from '../../src/data/stories';
 import { colors } from '../../src/theme/colors';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
 
 const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
+export async function generateStaticParams(): Promise<{ id: string }[]> {
+  return stories.filter((story) => story.format === 'video').map((story) => ({ id: story.id }));
+}
 
 export default function VideoStoryScreen() {
   const { id: routeId } = useLocalSearchParams<{ id: string }>();

@@ -24,6 +24,7 @@ export function StoryCard({ story, onPress, isFavorite, onToggleFavorite, lastPa
           <Text style={styles.category}>{story.category}</Text>
           <Text style={styles.title} numberOfLines={2}>{story.title}</Text>
           <Text style={styles.blurb} numberOfLines={2}>{story.blurb}</Text>
+          {story.moral ? <Text style={styles.moral} numberOfLines={2}>Lesson: {story.moral}</Text> : null}
           <Text style={styles.meta}>{story.format === 'video' ? story.duration ?? 'Video story' : `${story.pageCount} pages`}  ·  Ages {story.ageRange}</Text>
           {lastPage > 0 && <Text style={styles.progress}>Continue · page {lastPage}</Text>}
         </View>
@@ -49,6 +50,7 @@ const styles = StyleSheet.create({
   category: { color: colors.terracotta, textTransform: 'uppercase', fontSize: 9, letterSpacing: 0.9, fontWeight: '900', marginBottom: 5 },
   title: { minHeight: 42, fontSize: 15, lineHeight: 20, fontWeight: '800', color: colors.ink },
   blurb: { minHeight: 30, color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
+  moral: { marginTop: 6, color: colors.deepGreen, fontSize: 9, lineHeight: 14, fontWeight: '700' },
   meta: { marginTop: 7, fontSize: 10, color: colors.muted, fontWeight: '600' },
   progress: { marginTop: 7, color: colors.green, fontSize: 10, fontWeight: '800' },
   favorite: { position: 'absolute', top: 9, right: 9, width: 34, height: 34, borderRadius: 12, backgroundColor: '#FFFFFFE8', alignItems: 'center', justifyContent: 'center' },

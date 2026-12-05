@@ -6,9 +6,14 @@ import { STORAGE_KEYS } from '../storage/keys';
 type AppStateValue = {
   favorites: string[];
   progress: ReadingProgress;
+  profile: ReaderProfile | null;
+  signIn: (displayName: string) => Promise<void>;
+  signOut: () => Promise<void>;
   toggleFavorite: (id: string) => void;
   savePage: (storyId: string, pageNumber: number) => void;
 };
+
+export type ReaderProfile = { displayName: string };
 
 const AppStateContext = createContext<AppStateValue | null>(null);
 
@@ -36,17 +41,29 @@ function parseProgress(value: string | null): ReadingProgress {
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [progress, setProgress] = useState<ReadingProgress>({});
+  const [profile, setProfile] = useState<ReaderProfile | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     Promise.all([
       AsyncStorage.getItem(STORAGE_KEYS.favorites),
+      AsyncStorage.getItem(STORAGE_KEYS.readerProfile),
       AsyncStorage.getItem(STORAGE_KEYS.readingProgress),
-    ]).then(([favoriteValue, progressValue]) => {
+    ]).then(([favoriteValue, profileValue, progressValue]) => {
       if (!mounted) return;
+      let savedProfile: ReaderProfile | null = null;
+      try {
+        const parsed: unknown = profileValue ? JSON.parse(profileValue) : null;
+        if (parsed && typeof parsed === 'object' && 'displayName' in parsed && typeof parsed.displayName === 'string') {
+          savedProfile = { displayName: parsed.displayName };
+        }
+      } catch {
+        savedProfile = null;
+      }
       setFavorites(parseStringArray(favoriteValue));
-      setProgress(parseProgress(progressValue));
+      setProfile(savedProfile);
+      setProgress(savedProfile ? parseProgress(progressValue) : {});
     }).catch(() => undefined).finally(() => {
       if (mounted) setLoaded(true);
     });
@@ -58,8 +75,28 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [favorites, loaded]);
 
   useEffect(() => {
-    if (loaded) void AsyncStorage.setItem(STORAGE_KEYS.readingProgress, JSON.stringify(progress)).catch(() => undefined);
-  }, [loaded, progress]);
+    if (!loaded) return;
+    if (profile) {
+      void AsyncStorage.setItem(STORAGE_KEYS.readingProgress, JSON.stringify(progress)).catch(() => undefined);
+    } else {
+      void AsyncStorage.removeItem(STORAGE_KEYS.readingProgress).catch(() => undefined);
+    }
+  }, [loaded, profile, progress]);
+
+  const signIn = useCallback(async (displayName: string) => {
+    const nextProfile = { displayName };
+    await AsyncStorage.setItem(STORAGE_KEYS.readerProfile, JSON.stringify(nextProfile)).catch(() => undefined);
+    setProfile(nextProfile);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    setProfile(null);
+    setProgress({});
+    await Promise.all([
+      AsyncStorage.removeItem(STORAGE_KEYS.readerProfile),
+      AsyncStorage.removeItem(STORAGE_KEYS.readingProgress),
+    ]).catch(() => undefined);
+  }, []);
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((current) => {
@@ -68,12 +105,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const savePage = useCallback((storyId: string, pageNumber: number) => {
+    if (!profile) return;
     setProgress((current) => {
       return { ...current, [storyId]: pageNumber };
     });
-  }, []);
+  }, [profile]);
 
-  const value = useMemo(() => ({ favorites, progress, toggleFavorite, savePage }), [favorites, progress, toggleFavorite, savePage]);
+  const value = useMemo(() => ({ favorites, progress, profile, signIn, signOut, toggleFavorite, savePage }), [favorites, progress, profile, signIn, signOut, toggleFavorite, savePage]);
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }
 

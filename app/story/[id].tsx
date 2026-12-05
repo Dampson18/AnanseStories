@@ -6,9 +6,13 @@ import { useAudioPlayer, useAudioPlayerStatus, type AudioSource } from 'expo-aud
 import * as Speech from 'expo-speech';
 import { PageView } from '../../src/components/PageView';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
-import { getStory, getStoryPages } from '../../src/data/stories';
+import { getStory, getStoryPages, stories } from '../../src/data/stories';
 import { useReadingProgress } from '../../src/hooks/useReadingProgress';
 import { colors } from '../../src/theme/colors';
+
+export async function generateStaticParams(): Promise<{ id: string }[]> {
+  return stories.filter((story) => story.format !== 'video').map((story) => ({ id: story.id }));
+}
 
 export default function StoryReaderScreen() {
   const { id: routeId } = useLocalSearchParams<{ id: string }>();
